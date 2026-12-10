@@ -28,13 +28,13 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
 use std::sync::Arc;
 
+use crate::runner_rng::RunnerRng;
 use bevy_ecs::prelude::*;
 use glam::{DVec2, DVec4, Vec2};
 use repame_anim::{AnimCatalog, AnimDef, AtlasDesc, UvRect, frame_key};
 use repame_atlas::AtlasId;
 use repame_fx::{DamageNumber, Particle, particle_sprites};
 use repame_sim::rng::Rng;
-use crate::runner_rng::RunnerRng;
 use repame_view2d::{ActorDraw, ActorItem};
 use repame_view2d::{
     AtlasUpload, BatchDesc, Camera2d, FitMode, SpriteBlend, SpriteInstance, WorldText, dp_to_world,
@@ -6209,13 +6209,13 @@ pub fn menu_gui_texts_vw(kind: crate::MenuOverlay, world: &mut World, vw: f32) -
             // `(drawx-60/drawx+23, drawy-14)` (dots ride `menu_sprites`).
             // `_cx/_cy` is the view center (`vw/2`, 120 at 240 high).
             let progress = world
-                .get_resource::<crate::state::LoadingState>()
-                .map(|l| l.progress)
+                .get_resource::<crate::comps_b::FloorTransition>()
+                .filter(|f| f.active)
+                .map(|f| f.progress)
                 .or_else(|| {
                     world
-                        .get_resource::<crate::comps_b::FloorTransition>()
-                        .filter(|f| f.active)
-                        .map(|f| f.progress)
+                        .get_resource::<crate::state::LoadingState>()
+                        .map(|l| l.progress)
                 })
                 .unwrap_or(1.0);
             let pct = (progress.clamp(0.0, 1.0) * 100.0).round() as u32;

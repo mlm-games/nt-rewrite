@@ -791,6 +791,9 @@ pub fn goto_state(world: &mut World, next: AppState) {
         return;
     }
     world.insert_resource(next);
+    if prev == AppState::Loading && next != AppState::Loading {
+        world.remove_resource::<LoadingState>();
+    }
     reset_pause_state(world);
     if prev == AppState::InGame
         || matches!(
