@@ -123,9 +123,18 @@ impl SecretTriggers {
 pub fn observe_oasis_floor_start(
     run: Res<Run>,
     mut triggers: ResMut<SecretTriggers>,
+    transition: Option<Res<crate::comps_b::FloorTransition>>,
     enemies_q: Query<&Enemy>,
 ) {
     if triggers.oasis_snapshot_done || !triggers.oasis_eligible {
+        return;
+    }
+    // The baseline must count the NEW floor's enemies (GML reads it in
+    // `WantBoss/Create_0`, i.e. when the floor exists). This system runs
+    // ahead of `tick_floor_transition` in the frame chain, so without the
+    // gate the snapshot lands mid-generation on the previous floor's
+    // leftovers (or zero) and the eligibility threshold goes soft.
+    if transition.is_some_and(|ft| ft.active) {
         return;
     }
     if run.area != AreaId::Desert || run.floor_in_area > 3 {

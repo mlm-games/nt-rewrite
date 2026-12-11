@@ -831,6 +831,11 @@ pub fn goto_state(world: &mut World, next: AppState) {
             *world.resource_mut::<crate::comps_a::FloorMask>() =
                 crate::comps_a::FloorMask::default();
             world.insert_resource(LoadingState::default());
+            // A transition interrupted by death/restart must not leak its
+            // progress into the loading screen: the renderer prefers an
+            // active `FloorTransition`, so a stale one shows the previous
+            // floor's percentage instead of starting over.
+            world.insert_resource(crate::comps_b::FloorTransition::default());
         }
         AppState::Title => {
             let gml = world
